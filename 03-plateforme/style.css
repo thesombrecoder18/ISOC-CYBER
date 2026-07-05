@@ -1,0 +1,553 @@
+/* ============================================================
+   ISOC ESP - Plateforme de sensibilisation
+   Deux thèmes : CLAIR par défaut, SOMBRE via [data-theme="dark"].
+   Les couleurs de marque (bleu, orange, vert) sont constantes ;
+   seules les surfaces et le texte changent selon le thème.
+   Charte : marine #14274E · bleu ISOC #0072BC · orange #F58220
+            vert #27AE60
+   ============================================================ */
+
+/* ---------- Thème CLAIR (par défaut) ---------- */
+:root {
+  /* Couleurs de marque (constantes dans les deux thèmes) */
+  --bleu: #0072BC;
+  --bleu-clair: #3D9BD9;
+  --orange: #F58220;
+  --vert: #27AE60;
+  --marine: #14274E;
+
+  /* Jetons sémantiques - valeurs du thème clair */
+  --fond: #F5F8FC;
+  --surface: #FFFFFF;
+  --surface-2: #EDF2F9;
+  --texte: #14274E;
+  --texte-doux: #52627E;
+  --accent: #0069AE;                 /* liens/labels : bleu assombri pour contraste sur clair */
+  --bordure: rgba(20, 39, 78, 0.12);
+  --nav-fond: rgba(255, 255, 255, 0.88);
+  --carte-hero-fond: linear-gradient(150deg, #FFFFFF, #EDF2F9);
+  --vignette-fond: linear-gradient(135deg, #DCE6F2, #EDF2F9);
+  --vignette-numero: rgba(20, 39, 78, 0.18);
+  --vignette-overlay: rgba(20, 39, 78, 0.06);
+  --vignette-overlay-hover: rgba(20, 39, 78, 0.02);
+  --ombre-carte: 0 20px 40px rgba(20, 39, 78, 0.10);
+  --org-nous-fond: linear-gradient(150deg, #FFFFFF, #E3EDF8);
+
+  --rayon: 14px;
+  --police-titres: "Poppins", "Segoe UI", system-ui, sans-serif;
+  --police-texte: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+
+/* ---------- Thème SOMBRE ---------- */
+:root[data-theme="dark"] {
+  --fond: #0E1C3A;
+  --surface: #14274E;
+  --surface-2: #14274E;
+  --texte: #EDF2F9;
+  --texte-doux: #A9B8D4;
+  --accent: #5BABE0;
+  --bordure: rgba(169, 184, 212, 0.16);
+  --nav-fond: rgba(14, 28, 58, 0.92);
+  --carte-hero-fond: linear-gradient(150deg, #1D3461, #14274E);
+  --vignette-fond: linear-gradient(135deg, #1D3461, #0E1C3A);
+  --vignette-numero: rgba(169, 184, 212, 0.28);
+  --vignette-overlay: rgba(14, 28, 58, 0.25);
+  --vignette-overlay-hover: rgba(14, 28, 58, 0.05);
+  --ombre-carte: 0 24px 48px rgba(6, 14, 32, 0.45);
+  --org-nous-fond: linear-gradient(150deg, #1D3461, #14274E);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--police-texte);
+  background: var(--fond);
+  color: var(--texte);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+h1, h2, h3, h4 { font-family: var(--police-titres); line-height: 1.15; }
+
+img { max-width: 100%; display: block; }
+
+/* ---------- Navigation ---------- */
+
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  height: 68px;
+  padding: 0 clamp(1rem, 4vw, 3rem);
+  background: var(--nav-fond);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--bordure);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--texte);
+  text-decoration: none;
+  font-family: var(--police-titres);
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  margin-right: auto;
+}
+
+.nav-brand strong { color: var(--accent); }
+
+.nav-logo {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--bleu);
+  color: #fff;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.nav-links a:not(.btn) {
+  color: var(--texte-doux);
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: color 0.2s;
+}
+
+.nav-links a:not(.btn):hover, .nav-links a:not(.btn):focus-visible { color: var(--texte); }
+
+/* Bouton de bascule de thème */
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 1px solid var(--bordure);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texte);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.theme-toggle:hover, .theme-toggle:focus-visible { border-color: var(--accent); }
+
+/* Affiche lune OU soleil selon le thème actif */
+.theme-toggle .icone-clair { display: none; }
+.theme-toggle .icone-sombre { display: block; }
+:root[data-theme="dark"] .theme-toggle .icone-clair { display: block; }
+:root[data-theme="dark"] .theme-toggle .icone-sombre { display: none; }
+
+/* Bouton hamburger (mobile uniquement) */
+.nav-burger {
+  display: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 1px solid var(--bordure);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texte);
+  cursor: pointer;
+}
+
+.nav-burger:hover, .nav-burger:focus-visible { border-color: var(--accent); }
+
+/* ---------- Boutons ---------- */
+
+.btn {
+  display: inline-block;
+  padding: 0.7rem 1.4rem;
+  border-radius: var(--rayon);
+  font-family: var(--police-titres);
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.15s, background 0.2s, border-color 0.2s;
+}
+
+.btn:active { transform: scale(0.98); }
+
+.btn-primary {
+  background: var(--bleu);
+  color: #fff;
+}
+
+.btn-primary:hover, .btn-primary:focus-visible { background: #005E9C; }
+
+.btn-ghost {
+  color: var(--texte);
+  border: 1px solid var(--bordure);
+}
+
+.btn-ghost:hover, .btn-ghost:focus-visible { border-color: var(--texte-doux); }
+
+.btn-nav { padding: 0.55rem 1.1rem; font-size: 0.9rem; }
+
+/* ---------- Hero ---------- */
+
+.hero {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: clamp(2.5rem, 8vh, 5.5rem) clamp(1rem, 4vw, 3rem) clamp(3rem, 8vh, 5rem);
+}
+
+.eyebrow {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1rem;
+}
+
+.hero h1 {
+  font-size: clamp(1.9rem, 4.5vw, 3.3rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.1rem;
+}
+
+.hero-sous-texte {
+  color: var(--texte-doux);
+  font-size: 1.08rem;
+  max-width: 34rem;
+  margin-bottom: 1.8rem;
+}
+
+.hero-actions { display: flex; gap: 0.9rem; flex-wrap: wrap; }
+
+/* Carte "prochaine vidéo" du hero, remplie par app.js */
+.hero-carte {
+  background: var(--carte-hero-fond);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  padding: 1.6rem;
+  box-shadow: var(--ombre-carte);
+}
+
+.hero-carte .carte-etiquette {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--orange);
+  margin-bottom: 0.8rem;
+}
+
+.hero-carte h3 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+
+.hero-carte p { color: var(--texte-doux); font-size: 0.95rem; }
+
+.hero-carte .carte-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1.1rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--bordure);
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+}
+
+/* ---------- Sections ---------- */
+
+.section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: clamp(3rem, 9vh, 5.5rem) clamp(1rem, 4vw, 3rem);
+}
+
+.section-tete { max-width: 40rem; margin-bottom: 2.6rem; }
+
+.section-tete h2 {
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.7rem;
+}
+
+.section-tete p { color: var(--texte-doux); }
+
+/* Bande pleine largeur pour la section réflexes */
+.section-bande {
+  max-width: none;
+  background: var(--surface-2);
+  border-top: 1px solid var(--bordure);
+  border-bottom: 1px solid var(--bordure);
+  transition: background-color 0.3s ease;
+}
+
+.section-bande > * { max-width: 1200px; margin-left: auto; margin-right: auto; }
+
+.section-bande .section-tete { margin-bottom: 2.6rem; }
+
+/* ---------- Grille vidéos ---------- */
+
+.grille-videos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.4rem;
+}
+
+.carte-video {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: var(--ombre-carte);
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+a.carte-video:hover, a.carte-video:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--bleu);
+}
+
+.carte-vignette {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--vignette-fond);
+  display: grid;
+  place-items: center;
+}
+
+.carte-vignette img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Numéro d'épisode sur les vignettes en attente */
+.vignette-numero {
+  font-family: var(--police-titres);
+  font-size: 3.2rem;
+  font-weight: 700;
+  color: var(--vignette-numero);
+}
+
+.vignette-lecture {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--vignette-overlay);
+  transition: background 0.2s;
+}
+
+a.carte-video:hover .vignette-lecture { background: var(--vignette-overlay-hover); }
+
+.vignette-lecture span {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--bleu);
+  color: #fff;
+}
+
+.carte-corps { padding: 1.2rem 1.3rem 1.4rem; display: flex; flex-direction: column; gap: 0.55rem; flex: 1; }
+
+.carte-theme {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.carte-video h3 { font-size: 1.08rem; font-weight: 600; }
+
+.carte-video .carte-resume { color: var(--texte-doux); font-size: 0.92rem; flex: 1; }
+
+.carte-statut {
+  align-self: flex-start;
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+}
+
+.carte-statut.bientot { color: var(--orange); border: 1px solid rgba(245, 130, 32, 0.5); }
+
+.carte-statut.publiee { color: var(--vert); border: 1px solid rgba(39, 174, 96, 0.5); }
+
+/* ---------- Réflexes ---------- */
+
+.liste-reflexes {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.4rem 2.5rem;
+}
+
+.reflexe {
+  display: flex;
+  gap: 1.1rem;
+  padding: 1.4rem 0;
+  border-top: 1px solid var(--bordure);
+}
+
+.reflexe-num {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--bleu);
+  color: #fff;
+  font-family: var(--police-titres);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.reflexe h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 0.4rem; }
+
+.reflexe p { color: var(--texte-doux); font-size: 0.94rem; }
+
+/* ---------- À propos ---------- */
+
+.chaine-orgs {
+  display: flex;
+  align-items: stretch;
+  gap: 1rem;
+}
+
+.org {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  padding: 1.5rem;
+  box-shadow: var(--ombre-carte);
+}
+
+.org h3 { font-size: 1.02rem; margin-bottom: 0.5rem; }
+
+.org p { color: var(--texte-doux); font-size: 0.9rem; }
+
+.org-nous { border-color: var(--bleu); background: var(--org-nous-fond); }
+
+.org-fleche { align-self: center; color: var(--texte-doux); flex-shrink: 0; }
+
+/* ---------- Pied de page ---------- */
+
+.pied {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 3rem clamp(1rem, 4vw, 3rem) 3.5rem;
+  border-top: 1px solid var(--bordure);
+  color: var(--texte-doux);
+  font-size: 0.92rem;
+}
+
+.pied-marque { font-family: var(--police-titres); font-size: 1.15rem; color: var(--texte); margin-bottom: 0.6rem; }
+
+.pied-marque strong { color: var(--accent); }
+
+.pied h4 { color: var(--texte); font-size: 0.95rem; margin-bottom: 0.7rem; }
+
+.pied a { display: block; color: var(--texte-doux); text-decoration: none; margin-bottom: 0.45rem; transition: color 0.2s; }
+
+.pied a:hover, .pied a:focus-visible { color: var(--texte); }
+
+/* ---------- Apparition au défilement ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+/* Tablette */
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-visuel { max-width: 30rem; }
+  .liste-reflexes { grid-template-columns: 1fr; gap: 0; }
+  .chaine-orgs { flex-direction: column; }
+  .org-fleche { transform: rotate(90deg); align-self: flex-start; margin-left: 1.5rem; }
+  .pied { grid-template-columns: 1fr 1fr; gap: 1.6rem 2rem; }
+  .pied-col:first-child { grid-column: 1 / -1; }
+}
+
+/* Mobile : menu hamburger */
+@media (max-width: 720px) {
+  .nav { gap: 0.6rem; }
+
+  .nav-burger { display: grid; }
+
+  /* Les liens deviennent un panneau déroulant sous la barre */
+  .nav-links {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    gap: 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--bordure);
+    box-shadow: var(--ombre-carte);
+    padding: 0.5rem 0;
+    /* masqué par défaut */
+    display: none;
+  }
+
+  .nav.open .nav-links { display: flex; }
+
+  .nav-links > a:not(.btn) {
+    padding: 0.85rem clamp(1rem, 4vw, 3rem);
+    font-size: 1rem;
+    border-top: 1px solid var(--bordure);
+  }
+  .nav-links > a:not(.btn):first-child { border-top: none; }
+
+  /* Le bouton "Voir la chaîne" s'affiche pleine largeur dans le menu déroulant */
+  .nav-links .btn-nav {
+    margin: 0.7rem clamp(1rem, 4vw, 3rem) 0.4rem;
+    text-align: center;
+    border-top: none;
+  }
+}
+
+/* Petit mobile */
+@media (max-width: 400px) {
+  .hero-actions { flex-direction: column; align-items: stretch; }
+  .hero-actions .btn { text-align: center; }
+  .grille-videos { grid-template-columns: 1fr; }
+  .pied { grid-template-columns: 1fr; }
+}
